@@ -1,11 +1,17 @@
 # AI Log
 
-Add only things that really happened. Rewrite entries in your own words before submitting.
+AI assistant used: Claude. It drafted the plan and wrote the code, tests and documents.
 
 ## Key prompts
-1. Assessment brief + "plan first: decide tech stack, rules, core logic, folder structure".
+1. Assessment brief + "plan first: deciding tech stack, rules, logic, folder structure".
 2. "start l1".
-3. "L2 START".
+3. "Create a handoff document mentioning the key steps and decision".
+4. "Began with L2 Implementation".
+
+## What I verified myself
+- 28 Nov 2026: ran `python -m app.check_sources` on Windows. Homebrew, NVD and KEV answered for all
+  seven tools that have a cask; 0 checks unavailable.
+
 
 ## Where the AI was wrong, insecure or over-confident
 1. **Silent skip of a version check (planning).** The AI's first draft of the plan required only
@@ -25,7 +31,7 @@ Add only things that really happened. Rewrite entries in your own words before s
    anyone can upload there. L1 tests passed. Found by rereading the code. Fix: exact hosts, with a
    required path prefix where needed (`collectors/source.py`, tested).
 
-## Unverified AI output (check in L2)
-- The collectors were written without access to the real APIs. Tests use hand-written fakes
-  (`tests/fakes.py`). The NVD response format and query behaviour are the least certain.
-- Run `python -m app.check_sources` to verify, and record here anything that was wrong.
+## Still unverified
+- The collectors were written without access to the real APIs and tested with hand-written fakes
+  (`tests/fakes.py`). The live run covered current releases only, not an old pinned version.
+- A result of 0 CVEs means NVD has none mapped to that version, not that the tool is safe.
