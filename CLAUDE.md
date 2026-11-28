@@ -29,3 +29,5 @@ Full spec: `./docs/architecture.md` — read before writing code or adding anyth
 - ALWAYS record in `AI_LOG.md` real mistakes as they happen; never invent entries.
 - DO NOT add React, Docker, Redis, Celery or an ORM.
 <!-- planfirst:end -->
+
+Current progress and remaining work: `./HANDOFF.md`. Update it after each level.
