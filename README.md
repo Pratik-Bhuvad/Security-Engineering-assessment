@@ -2,6 +2,14 @@
 
 Assesses a request to install third-party software on a managed MacBook and explains the decision.
 
+## How this was built
+Built with an AI assistant. The AI drafted the build plan, wrote the code and tests.
+
+My part:
+- Gave the brief and asked for a plan before any code.
+- Directed the build level by level (L1, then L2) and asked for handoff notes between them.
+- Ran the source checks against the real APIs on my Windows machine, which the AI could not reach.
+
 ## Run
 ```
 pip install -r requirements.txt
@@ -10,12 +18,17 @@ python -m app
 Open http://127.0.0.1:8000. The nine test scenarios are loaded when the database is empty.
 Tests: `python -m pytest`. Python 3.11+.
 
+## DashBoard
+![App Screenshot](docs/dashboard.png)
+![App Screenshot](docs/request_details.png)
+
 ## Status: L2
 Working: everything in L1, plus live Homebrew cask, NVD and CISA KEV checks, a 24-hour cache,
 version and vulnerability rules and a risk score.
 **Not yet built:** human override and audit trail (L3), recheck of approved tools (L4).
 
-**Not yet verified against the real APIs.** Run this first:
+Source checks passed against the real APIs on 28 Nov 2026 (0 unavailable; Notepad++ skipped, as it
+has no cask). To repeat them:
 ```
 python -m app.check_sources
 ```
