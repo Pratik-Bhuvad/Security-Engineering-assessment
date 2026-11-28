@@ -1,24 +1,9 @@
 # Software Install Approval Assistant — Architecture
 
-> Generated on 2026-11-28 | Moment: **validate** — a 45–50 minute build, demoed once, judged on security judgment
 
 ## Summary
 A single Python process (FastAPI, server-rendered pages, SQLite) that collects live evidence about a requested tool, applies a YAML policy with deterministic rules, and returns one of four outcomes with the evidence behind it. No LLM takes part in the decision. Missing information never produces an approval.
 
-## Dimensions and Alignment
-| Dimension | Value | Signal in the brief |
-|---|---|---|
-| project_moment | validate | 45–50 minute assessment |
-| product_type | web | "an app with a UI dashboard" |
-| team_size | 1 | individual assessment |
-| user_scale | < 1k | one organisation, weekly requests |
-| monthly_budget | free | prototype |
-| needs_realtime | false | request and review flow |
-| access_pattern | balanced, low volume | store decisions, show dashboard |
-| offline | false, but must survive API outages | "Fail safe" |
-| latency_critical | false | slow and right beats fast |
-
-Alignment: every item under "Use Now" is needed for L1–L3 or one L4 item.
 
 ## Architecture (ASCII)
 ```
@@ -65,13 +50,7 @@ flowchart LR
 - **Scheduled recheck** — add when there are real approvals; until then run it by hand.
 - **PostgreSQL** — add when a second app instance is needed.
 
-## Don't Use Now
-- **LLM in the decision path** — requester text is hostile input and the output must be reproducible. Reconsider for summarising vendor documents for a human, with no write access to decisions.
-- **React / Node front end** — second toolchain for a few pages. Reconsider when the UI needs live client state.
-- **Docker, Redis, Celery, microservices** — nine requests do not need them. Reconsider when assessments must run in the background at volume.
-- **Fetching requester-supplied URLs** — SSRF and malware risk. Reconsider only inside an isolated sandbox.
 
----
 
 ## Core Logic
 
@@ -267,46 +246,3 @@ Run: `pip install -r requirements.txt` then `python -m app` (seeds from `data/sc
 
 If behind at minute 38, skip recheck. Write AI_LOG entries as problems happen.
 
-## Architecture Decision Records
-### ADR-001: Deterministic rules, no LLM
-- **Why:** reproducible, testable, not steerable by requester text.
-- **Tradeoff:** cannot judge nuance in justifications; humans do that.
-- **Revisit when:** a human needs help reading long vendor documents.
-
-### ADR-002: Precedence decides, score explains
-- **Why:** an averaged score lets good signals hide a known-exploited CVE.
-- **Tradeoff:** blunt; more rejections and reviews.
-- **Revisit when:** override data shows a rule is repeatedly reversed.
-
-### ADR-003: False negatives are worse than false positives
-- **Why:** a bad install can compromise the organisation; a wrong rejection costs time and has an override.
-- **Tradeoff:** reviewer workload.
-- **Revisit when:** most NEEDS_REVIEW cases end approved unchanged.
-
-### ADR-004: Four outcomes
-- **Why:** conditions and "not sure" are real states that approve/reject cannot express.
-- **Tradeoff:** conditions are not enforced until MDM exists.
-- **Revisit when:** MDM can enforce them.
-
-### ADR-005: Server-rendered pages and SQLite
-- **Why:** fastest path to a working, auditable demo.
-- **Tradeoff:** single instance, plain UI.
-- **Revisit when:** a second instance or live updates are needed.
-
-## Cost Estimate
-- **Now:** zero (public APIs, local process).
-- **Next stage:** small hosting cost; MDM and SSO usually already exist.
-- **Traps:** NVD rate limits during the live demo (pre-warm the cache); a stale cache passing as current data (expired means unavailable).
-
-## Known Limitations
-- No authentication: department and reviewer name are self-declared, so both can be spoofed.
-- Approval does not control installs.
-- The installer is not downloaded or verified.
-- NVD data can be late or incomplete; no CVEs is not proof of safety.
-- Catalog and category assignments are maintained by hand.
-- Extensions, plugins and container images are not assessed.
-
-## Changelog
-| Date | Reason | Changes |
-|------|--------|---------|
-| 2026-11-28 | Initial generation | — |
