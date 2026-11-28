@@ -1,0 +1,51 @@
+# Identity only. No verdicts here.
+# Cask tokens and CPE names are NOT yet verified against live APIs (done in L2).
+tools:
+  - name: Visual Studio Code
+    aliases: [vscode, vs code]
+    category: code_editor
+    cask: visual-studio-code
+    cpe: "microsoft:visual_studio_code"
+    domains: [code.visualstudio.com]
+  - name: Google Chrome
+    aliases: [chrome]
+    category: browser
+    cask: google-chrome
+    cpe: "google:chrome"
+    domains: [google.com]
+  - name: AnyDesk
+    aliases: []
+    category: remote_access
+    cask: anydesk
+    cpe: "anydesk:anydesk"
+    domains: [anydesk.com]
+  - name: qBittorrent
+    aliases: []
+    category: p2p
+    cask: qbittorrent
+    cpe: "qbittorrent:qbittorrent"
+    domains: [qbittorrent.org]
+  - name: Notepad++
+    aliases: [notepad plus plus]
+    category: code_editor
+    cask: null
+    cpe: "notepad-plus-plus:notepad\\+\\+"
+    domains: [notepad-plus-plus.org]
+  - name: Docker Desktop
+    aliases: [docker]
+    category: containers
+    cask: docker-desktop
+    cpe: "docker:desktop"
+    domains: [docker.com]
+  - name: Wireshark
+    aliases: []
+    category: packet_capture
+    cask: wireshark-app
+    cpe: "wireshark:wireshark"
+    domains: [wireshark.org]
+  - name: Tor Browser
+    aliases: [tor]
+    category: anonymizer
+    cask: tor-browser
+    cpe: "torproject:tor_browser"
+    domains: [torproject.org]
