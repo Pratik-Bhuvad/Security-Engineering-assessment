@@ -23,6 +23,8 @@ def decide(findings: list[Finding], policy: Policy) -> Outcome:
 def summarise(outcome: Outcome, findings: list[Finding]) -> str:
     if not findings:
         return "All required checks completed and no rule was triggered."
+    if all(f.effect == Effect.INFO for f in findings) and outcome == Outcome.APPROVED:
+        return f"Approved with notes: {'; '.join(f.title for f in findings)}."
     ranked = sorted(findings, key=lambda f: ORDER[f.effect])
     top = [f.title for f in ranked if f.effect == ranked[0].effect]
     prefix = {Outcome.REJECTED: "Rejected", Outcome.NEEDS_REVIEW: "A human must decide",

@@ -110,7 +110,7 @@ Each collector returns `{check, status, facts, source_url, fetched_at}` where st
 | homebrew | version, download URL, sha256 (`no_check` is a finding), homepage, deprecated, disabled, reason |
 | nvd | CVEs for the CPE at the assessed version, CVSS, CVE IDs |
 | kev | which of those CVE IDs are in CISA KEV |
-| source | https, host equals or is a subdomain of an official domain, lookalike name |
+| source | https, exact official host (and path prefix where listed) |
 
 NVD cautions:
 - Without a key the limit is 5 requests per 30 seconds. Cache responses; read `NVD_API_KEY` from the environment if set.
@@ -120,7 +120,7 @@ NVD cautions:
 - Strip Homebrew build suffixes (`1.2.3,456` → `1.2.3`).
 
 Which collectors run:
-- The Homebrew lookup also runs for `url` requests when the catalog has a token, as the reference for the current version. It is required when the version is pinned, otherwise VER-OLD could be skipped silently.
+- The Homebrew lookup is also required for `url` requests when the catalog has a token, as the reference for the current version.
 - BREW-DISABLED, BREW-DEPRECATED and BREW-NOHASH apply only to `homebrew` requests.
 - For a `url` request with version `latest`, the actual version is unknown; assess against the current release and record that assumption.
 
@@ -141,6 +141,8 @@ Each rule emits a finding: `{id, effect, points, title, detail, evidence}`.
 | VULN-KEV | known-exploited CVE affects the version | BLOCK |
 | VULN-CRIT | CVSS >= 9.0 affects the version | REVIEW |
 | VULN-HIGH | CVSS 7.0–8.9 | points only |
+| VER-PINNED / VER-UNKNOWN | pinned version, or its age cannot be judged | REVIEW |
+| VULN-UNSCORED | CVE with no severity affects the version | REVIEW |
 | DATA-MISSING | a required check is unavailable | REVIEW |
 | INPUT-INJECT | justification addresses the reviewer or asks to skip checks | REVIEW |
 

@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -66,7 +67,9 @@ def create_app(db_path: str) -> FastAPI:
             return form_page(request, values, messages, status=422)
         if software.department not in policy.departments:
             return form_page(request, values, ["department: choose one from the list"], status=422)
-        request_id = db.save(db_path, software, assess(software, policy, catalog))
+        # Network checks can be slow; keep them off the event loop.
+        result = await run_in_threadpool(assess, software, policy, catalog)
+        request_id = db.save(db_path, software, result)
         return RedirectResponse(f"/requests/{request_id}", status_code=303)
 
     @app.get("/requests/{request_id}")

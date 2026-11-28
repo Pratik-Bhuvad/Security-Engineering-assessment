@@ -1,7 +1,7 @@
 version: "1.0"
 departments: [Engineering, Network Engineering, Security, Finance, Sales, HR, Marketing]
 categories:
-  code_editor: {action: allow}
+  code_editor: {action: allow, alternative: Use an approved editor such as Visual Studio Code}
   browser: {action: allow}
   containers:
     action: restrict
@@ -11,6 +11,7 @@ categories:
     action: restrict
     departments: [Network Engineering, Security]
     conditions: ["Capture only on networks you are authorised to test", "Treat capture files as sensitive"]
+    alternative: Raise a ticket so Network Engineering can investigate the problem
   remote_access:
     action: ban
     reason: Grants interactive access between machines and is common in support scams

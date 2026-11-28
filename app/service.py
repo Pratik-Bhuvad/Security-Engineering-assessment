@@ -16,14 +16,24 @@ def assess(request: SoftwareRequest, policy: Policy, catalog: list[Tool]) -> Ass
         findings = sorted(evaluate(request, tool, evidence, policy), key=lambda f: ORDER[f.effect])
         outcome = decide(findings, policy)
         category = policy.categories.get(tool.category) if tool else None
+        conditions = []
+        if outcome == Outcome.APPROVED_WITH_CONDITIONS:
+            conditions = list(category.conditions) if category else []
+            conditions += [f.detail for f in findings if f.effect == Effect.CONDITION and f.id != "POL-COND"]
+        alternative = ""
+        if outcome == Outcome.REJECTED:
+            if any(f.id == "VER-OLD" for f in findings):
+                alternative = "Install the current release and ask the vendor to support it"
+            elif category:
+                alternative = category.alternative
         return Assessment(
             outcome=outcome,
             score=score_of(findings),
             summary=summarise(outcome, findings),
             findings=findings,
             evidence=evidence,
-            conditions=category.conditions if category and outcome == Outcome.APPROVED_WITH_CONDITIONS else [],
-            alternative=category.alternative if category and outcome == Outcome.REJECTED else "",
+            conditions=conditions,
+            alternative=alternative,
             policy_version=policy.version,
         )
     except Exception:

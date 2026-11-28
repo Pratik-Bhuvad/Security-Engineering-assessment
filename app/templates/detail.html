@@ -22,7 +22,8 @@
   <tr><th>Check</th><th>Status</th><th>Facts</th><th>Collected (UTC)</th></tr>
   {% for e in a.evidence %}
   <tr><td>{{ e.check }}</td><td>{{ e.status }}</td>
-      <td>{% for key, value in e.facts.items() %}<div><b>{{ key }}:</b> {{ value }}</div>{% endfor %}</td>
+      <td>{% for key, value in e.facts.items() %}<div><b>{{ key }}:</b> {{ value | string | truncate(400) }}</div>{% endfor %}
+          {% if e.source_url %}<div><a href="{{ e.source_url }}" rel="noreferrer noopener" target="_blank">open source data</a></div>{% endif %}</td>
       <td>{{ e.fetched_at }}</td></tr>
   {% endfor %}
 </table>

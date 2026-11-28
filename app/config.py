@@ -63,10 +63,10 @@ class Tool(Strict):
     domains: list[str] = Field(min_length=1)
 
 
-def required_checks(policy: Policy, source_type: str, version: str, tool: Tool | None) -> list[str]:
+def required_checks(policy: Policy, source_type: str, tool: Tool | None) -> list[str]:
     checks = list(policy.required_checks[source_type])
-    # A pinned version needs the current release to compare against.
-    if version != "latest" and tool and tool.cask and "homebrew" not in checks:
+    # The current release is needed to choose the version to check and to judge old ones.
+    if tool and tool.cask and "homebrew" not in checks:
         checks.append("homebrew")
     return checks
 

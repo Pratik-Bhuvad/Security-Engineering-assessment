@@ -11,4 +11,6 @@ def seed(db_path: str, policy: Policy, catalog: list[Tool]) -> None:
     with open(DATA_DIR / "scenarios.yaml", encoding="utf-8") as handle:
         for item in yaml.safe_load(handle):
             request = SoftwareRequest.model_validate(item)
-            db.save(db_path, request, assess(request, policy, catalog))
+            result = assess(request, policy, catalog)
+            db.save(db_path, request, result)
+            print(f"  {request.requester}: {request.tool_name} -> {result.outcome.value}", flush=True)
