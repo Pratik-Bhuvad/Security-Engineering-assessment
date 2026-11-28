@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New install request</h1>
+{% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" action="/requests">
+  <label>Your name <input name="requester" required maxlength="80" value="{{ values.requester }}"></label>
+  <label>Department
+    <select name="department" required>
+      {% for d in departments %}<option {% if values.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Tool name <input name="tool_name" required maxlength="64" value="{{ values.tool_name }}"></label>
+  <label>Source
+    <select name="source_type">
+      <option value="homebrew" {% if values.source_type == 'homebrew' %}selected{% endif %}>Homebrew</option>
+      <option value="url" {% if values.source_type == 'url' %}selected{% endif %}>Download URL</option>
+    </select>
+  </label>
+  <label>Download URL (only for the URL source) <input name="source_url" maxlength="500" value="{{ values.source_url }}"></label>
+  <label>Version <input name="version" required value="{{ values.version or 'latest' }}"></label>
+  <label>Why do you need it? <textarea name="justification" required maxlength="1000" rows="4">{{ values.justification }}</textarea></label>
+  <button class="button">Submit for assessment</button>
+</form>
+{% endblock %}

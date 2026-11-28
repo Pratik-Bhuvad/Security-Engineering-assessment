@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Requests</h1>
+<div class="stats">
+  {% for outcome in outcomes %}
+  <div class="stat {{ outcome }}"><strong>{{ counts[outcome] }}</strong><span>{{ outcome.replace('_', ' ') }}</span></div>
+  {% endfor %}
+</div>
+<div class="scroll">
+<table>
+  <tr><th>#</th><th>Requester</th><th>Department</th><th>Tool</th><th>Source</th><th>Version</th><th>Risk</th><th>Outcome</th><th>Reason</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td><a href="/requests/{{ row.id }}">{{ row.id }}</a></td>
+    <td>{{ row.request.requester }}</td>
+    <td>{{ row.request.department }}</td>
+    <td><a href="/requests/{{ row.id }}">{{ row.request.tool_name }}</a></td>
+    <td>{{ row.request.source_type }}</td>
+    <td>{{ row.request.version }}</td>
+    <td>{{ row.assessment.score }}{% if row.assessment.findings | selectattr('id', 'equalto', 'DATA-MISSING') | list %} (incomplete){% endif %}</td>
+    <td><span class="badge {{ row.assessment.outcome }}">{{ row.assessment.outcome.replace('_', ' ') }}</span></td>
+    <td>{{ row.assessment.summary }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9">No requests yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

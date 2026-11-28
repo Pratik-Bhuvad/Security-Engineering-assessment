@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+{% set r = row.request %}{% set a = row.assessment %}
+<h1>#{{ row.id }} {{ r.tool_name }} <span class="badge {{ a.outcome }}">{{ a.outcome.replace('_', ' ') }}</span></h1>
+<p class="summary">{{ a.summary }}</p>
+{% if a.alternative %}<p><strong>Suggested alternative:</strong> {{ a.alternative }}</p>{% endif %}
+{% if a.conditions %}<h2>Conditions</h2><ul>{% for c in a.conditions %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Findings (known risk {{ a.score }}/100)</h2>
+{% if a.findings | selectattr('id', 'equalto', 'DATA-MISSING') | list %}<p class="errors">Some required checks did not run, so this score is incomplete.</p>{% endif %}
+{% for f in a.findings %}
+<div class="finding {{ f.effect }}">
+  <strong>{{ f.effect }} · {{ f.id }} · {{ f.title }}</strong> <span class="muted">+{{ f.points }}</span>
+  <p>{{ f.detail }}</p>
+  {% if f.evidence %}<code>{{ f.evidence }}</code>{% endif %}
+</div>
+{% else %}<p>No rule was triggered.</p>{% endfor %}
+
+<h2>Evidence</h2>
+<div class="scroll">
+<table>
+  <tr><th>Check</th><th>Status</th><th>Facts</th><th>Collected (UTC)</th></tr>
+  {% for e in a.evidence %}
+  <tr><td>{{ e.check }}</td><td>{{ e.status }}</td>
+      <td>{% for key, value in e.facts.items() %}<div><b>{{ key }}:</b> {{ value }}</div>{% endfor %}</td>
+      <td>{{ e.fetched_at }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Request <span class="muted">(typed by the requester, untrusted)</span></h2>
+<dl>
+  <dt>Requester</dt><dd>{{ r.requester }} ({{ r.department }})</dd>
+  <dt>Source</dt><dd>{{ r.source_type }} {{ r.source_url }}</dd>
+  <dt>Version</dt><dd>{{ r.version }}</dd>
+  <dt>Justification</dt><dd>{{ r.justification }}</dd>
+  <dt>Submitted</dt><dd>{{ row.created_at }}</dd>
+  <dt>Policy version</dt><dd>{{ a.policy_version }}</dd>
+</dl>
+{% endblock %}
